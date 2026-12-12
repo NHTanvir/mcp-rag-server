@@ -12,7 +12,7 @@
 
 ## How does it work?
 
-1. **Walk** the folder (skipping `.git`, `node_modules`, virtualenvs, build output and files over 1 MB).
+1. **Walk** the folder (skipping `.git`, `node_modules`, virtualenvs, build output, files over 1 MB and anything matching `--exclude`, e.g. `--exclude "drafts/" --exclude "*.lock"`).
 2. **Chunk** every text or code file into overlapping 40-line windows that keep line numbers.
 3. **Index** the chunks with BM25 (file paths and `snake_case` parts are searchable too).
 4. **Serve** four MCP tools over stdio; the client decides when to call them.
