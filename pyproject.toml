@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcp-rag-server"
+version = "0.1.0"
+description = "MCP RAG server: local BM25 search over your docs and code for Claude Code, Claude Desktop, Cursor and any Model Context Protocol client."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "NHTanvir" }]
+keywords = ["mcp", "mcp-server", "model-context-protocol", "rag", "bm25", "claude-code", "claude-desktop", "cursor", "document-search"]
+dependencies = ["mcp>=1.2"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+mcp-rag-server = "mcp_rag_server.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/NHTanvir/mcp-rag-server"
+Issues = "https://github.com/NHTanvir/mcp-rag-server/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mcp_rag_server"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
