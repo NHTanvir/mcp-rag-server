@@ -20,6 +20,7 @@ def main(argv: list[str] | None = None) -> int:
     search.add_argument("query")
     search.add_argument("--root", default=".")
     search.add_argument("-k", type=int, default=5)
+    search.add_argument("--glob", help='only search paths matching this pattern, e.g. "docs/*"')
     args = parser.parse_args(argv)
 
     index = DocIndex(args.root)
@@ -29,7 +30,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"mcp-rag-server: {chunks} chunks indexed under {index.root}", file=sys.stderr)
         build_server(index).run("stdio")
         return 0
-    for chunk, score in index.search(args.query, args.k):
+    for chunk, score in index.search(args.query, args.k, args.glob):
         first = next((line.strip() for line in chunk.text.splitlines() if line.strip()), "")
         print(f"{chunk.path}:{chunk.start_line}-{chunk.end_line}  ({score:.3f})  {first[:100]}")
     return 0

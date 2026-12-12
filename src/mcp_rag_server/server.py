@@ -17,8 +17,8 @@ def build_server(index: DocIndex) -> MCPServer:
     server = MCPServer("mcp-rag-server", instructions=INSTRUCTIONS)
 
     @server.tool()
-    def search_documents(query: str, k: int = 5) -> list[dict]:
-        """Keyword (BM25) search over the indexed folder; returns path, line range, score and text."""
+    def search_documents(query: str, k: int = 5, path_glob: str | None = None) -> list[dict]:
+        """Keyword (BM25) search; optional path_glob such as "docs/*" or "*.py" limits which files match."""
         return [
             {
                 "path": chunk.path,
@@ -27,7 +27,7 @@ def build_server(index: DocIndex) -> MCPServer:
                 "score": round(score, 4),
                 "text": chunk.text,
             }
-            for chunk, score in index.search(query, max(1, min(k, 50)))
+            for chunk, score in index.search(query, max(1, min(k, 50)), path_glob)
         ]
 
     @server.tool()

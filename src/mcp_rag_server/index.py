@@ -6,6 +6,7 @@ import math
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass
+from fnmatch import fnmatch
 from pathlib import Path
 
 DEFAULT_SUFFIXES = frozenset(
@@ -85,8 +86,10 @@ class DocIndex:
         self._postings = dict(postings)
         return len(self.chunks)
 
-    def search(self, query: str, k: int = 5, k1: float = 1.5, b: float = 0.75) -> list[tuple[Chunk, float]]:
-        """Top ``k`` chunks for ``query`` by BM25."""
+    def search(
+        self, query: str, k: int = 5, path_glob: str | None = None, k1: float = 1.5, b: float = 0.75
+    ) -> list[tuple[Chunk, float]]:
+        """Top ``k`` chunks for ``query`` by BM25, optionally only from paths matching ``path_glob``."""
         n = len(self._lengths)
         if not n:
             return []
@@ -96,6 +99,8 @@ class DocIndex:
             postings = self._postings.get(term, [])
             idf = math.log(1 + (n - len(postings) + 0.5) / (len(postings) + 0.5))
             for i, tf in postings:
+                if path_glob and not fnmatch(self.chunks[i].path, path_glob):
+                    continue
                 scores[i] += idf * tf * (k1 + 1) / (tf + k1 * (1 - b + b * self._lengths[i] / avgdl))
         ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)[:k]
         return [(self.chunks[i], score) for i, score in ranked]
