@@ -27,7 +27,7 @@ flowchart LR
 
 | Tool | What it returns |
 |---|---|
-| `search_documents(query, k=5)` | best chunks with `path`, `start_line`, `end_line`, `score`, `text` |
+| `search_documents(query, k=5, path_glob=None)` | best chunks with `path`, `start_line`, `end_line`, `score`, `text`; `path_glob` (e.g. `docs/*`, `*.py`) narrows the files searched |
 | `read_document(path, start_line?, end_line?)` | file text or an exact line range (paths outside the root are refused) |
 | `list_documents()` | every indexed file |
 | `reindex()` | rebuilds the index after files change |
