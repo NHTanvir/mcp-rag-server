@@ -78,7 +78,7 @@ Then ask your assistant things like *"Search my docs for the rollback procedure 
 
 **Does it send my files anywhere?** No. Indexing and search run locally; only the snippets your assistant chooses to read go into its context.
 
-**What files are indexed?** Markdown, text, reStructuredText and common source/config formats (`.py`, `.ts`, `.go`, `.rs`, `.java`, `.yaml`, `.json`, …) up to 1 MB each.
+**What files are indexed?** Markdown, text, reStructuredText and common source/config formats (`.py`, `.ts`, `.go`, `.rs`, `.java`, `.yaml`, `.json`, …) up to 1 MB each. PDFs are indexed too when you install the extra: `pip install "mcp-rag-server[pdf] @ git+https://github.com/NHTanvir/mcp-rag-server"` — extracted text is prefixed with `[page n]` markers so citations point at pages.
 
 **How do I refresh the index?** Ask the assistant to call `reindex`, or restart the server.
 
@@ -88,7 +88,7 @@ Then ask your assistant things like *"Search my docs for the rollback procedure 
 
 - Keyword search: it finds words that appear in the files, not paraphrases.
 - The index lives in memory and is rebuilt at start-up.
-- Plain text formats only.
+- Scanned PDFs without a text layer are not OCR'd.
 
 ## Contributing
 

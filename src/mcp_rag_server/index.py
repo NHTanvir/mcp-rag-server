@@ -10,7 +10,7 @@ from pathlib import Path
 
 DEFAULT_SUFFIXES = frozenset(
     ".md .markdown .mdx .txt .rst .adoc .py .js .ts .tsx .jsx .go .rs .java .kt .rb .php .c .h .cpp "
-    ".cs .swift .sh .sql .toml .yaml .yml .json .html .css".split()
+    ".cs .swift .sh .sql .toml .yaml .yml .json .html .css .pdf".split()
 )
 SKIP_DIRS = frozenset({".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build"})
 _TOKEN = re.compile(r"[a-z0-9_]+")
@@ -48,6 +48,18 @@ def chunk_lines(path: str, text: str, size: int = 40, overlap: int = 10) -> list
     return chunks
 
 
+def load_text(path: Path) -> str:
+    """File contents as text; PDFs are extracted page by page when pypdf is installed."""
+    if path.suffix.lower() != ".pdf":
+        return path.read_text(encoding="utf-8", errors="replace")
+    try:
+        from pypdf import PdfReader
+    except ImportError:
+        return ""
+    pages = [(page.extract_text() or "").strip() for page in PdfReader(str(path)).pages]
+    return "\n".join(f"[page {n}]\n{text}" for n, text in enumerate(pages, 1) if text)
+
+
 class DocIndex:
     """BM25 search over every text file under ``root``; paths are stored relative to it."""
 
@@ -73,7 +85,7 @@ class DocIndex:
         """(Re)index every file; returns the number of chunks."""
         self.chunks = []
         for path in self.files():
-            text = path.read_text(encoding="utf-8", errors="replace")
+            text = load_text(path)
             self.chunks += chunk_lines(path.relative_to(self.root).as_posix(), text)
         postings: dict[str, list[tuple[int, int]]] = defaultdict(list)
         self._lengths = []
@@ -109,7 +121,7 @@ class DocIndex:
 
     def read(self, path: str, start_line: int | None = None, end_line: int | None = None) -> str:
         """File text, optionally limited to an inclusive 1-based line range."""
-        lines = self.resolve(path).read_text(encoding="utf-8", errors="replace").splitlines()
+        lines = load_text(self.resolve(path)).splitlines()
         start = max(start_line or 1, 1)
         end = min(end_line or len(lines), len(lines))
         return "\n".join(lines[start - 1 : end])
