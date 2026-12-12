@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 license = "MIT"
 authors = [{ name = "NHTanvir" }]
 keywords = ["mcp", "mcp-server", "model-context-protocol", "rag", "bm25", "claude-code", "claude-desktop", "cursor", "document-search"]
-dependencies = ["mcp>=1.2"]
+dependencies = ["mcp>=2.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
