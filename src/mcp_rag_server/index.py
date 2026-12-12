@@ -6,6 +6,7 @@ import math
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass
+from fnmatch import fnmatch
 from pathlib import Path
 
 DEFAULT_SUFFIXES = frozenset(
@@ -51,9 +52,16 @@ def chunk_lines(path: str, text: str, size: int = 40, overlap: int = 10) -> list
 class DocIndex:
     """BM25 search over every text file under ``root``; paths are stored relative to it."""
 
-    def __init__(self, root: str | Path, suffixes=DEFAULT_SUFFIXES, max_bytes: int = 1_000_000) -> None:
+    def __init__(
+        self,
+        root: str | Path,
+        suffixes=DEFAULT_SUFFIXES,
+        max_bytes: int = 1_000_000,
+        exclude: list[str] | None = None,
+    ) -> None:
         self.root = Path(root).expanduser().resolve()
         self.suffixes = suffixes
+        self.exclude = list(exclude or [])
         self.max_bytes = max_bytes
         self.chunks: list[Chunk] = []
         self._postings: dict[str, list[tuple[int, int]]] = {}
@@ -62,12 +70,21 @@ class DocIndex:
     def files(self) -> list[Path]:
         found = []
         for path in sorted(self.root.rglob("*")):
-            parts = path.relative_to(self.root).parts
-            if any(p in SKIP_DIRS or p.startswith(".") for p in parts[:-1]):
+            relative = path.relative_to(self.root)
+            if any(p in SKIP_DIRS or p.startswith(".") for p in relative.parts[:-1]):
+                continue
+            if self._excluded(relative.as_posix()):
                 continue
             if path.is_file() and path.suffix.lower() in self.suffixes and path.stat().st_size <= self.max_bytes:
                 found.append(path)
         return found
+
+    def _excluded(self, relative: str) -> bool:
+        """True for paths matching an exclude glob (``*.lock``) or under an excluded folder (``drafts/``)."""
+        return any(
+            relative.startswith(pattern) if pattern.endswith("/") else fnmatch(relative, pattern)
+            for pattern in self.exclude
+        )
 
     def build(self) -> int:
         """(Re)index every file; returns the number of chunks."""

@@ -16,13 +16,15 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     serve = sub.add_parser("serve", help="index a folder and serve it over MCP (stdio)")
     serve.add_argument("--root", default=".", help="folder to index (default: current directory)")
+    serve.add_argument("--exclude", action="append", default=[], help='glob or folder to skip, e.g. "*.lock" or "drafts/"')
     search = sub.add_parser("search", help="search from the terminal to check what the server sees")
     search.add_argument("query")
     search.add_argument("--root", default=".")
+    search.add_argument("--exclude", action="append", default=[], help="glob or folder to skip (repeatable)")
     search.add_argument("-k", type=int, default=5)
     args = parser.parse_args(argv)
 
-    index = DocIndex(args.root)
+    index = DocIndex(args.root, exclude=args.exclude)
     chunks = index.build()
     if args.command == "serve":
         # stdout carries the MCP protocol, so status goes to stderr.
